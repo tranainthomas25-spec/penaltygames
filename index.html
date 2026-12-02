@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PenaltyGames</title>
+<meta name="theme-color" content="#07050b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#07050b;--card:#150d1f;--card2:#1e122d;--line:#36204d;--txt:#f5effb;--mut:#b4a2c8;--acc:#b04dff;--hot:#ff3d8b;--mid:#d77bff;--low:#7d6aa8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#07050b 80%,#07050bee);padding:calc(10px + env(safe-area-inset-top)) 14px 8px}
+.top{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,transparent 19%),linear-gradient(135deg,#7a1fd1,#2a0a4a);border:2px solid #b04dff}
+h1{font-size:20px;margin:0;letter-spacing:.3px}h1 b{color:var(--acc);text-shadow:0 0 14px #b04dff88}
+.upd{margin-left:auto;font-size:11px;color:var(--mut);text-align:right}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:18px;padding:6px 11px;font-size:13px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+main{padding:4px 12px;max-width:760px;margin:0 auto}
+.day{margin:14px 2px 6px;font-weight:700;color:var(--acc);font-size:13px;text-transform:uppercase;letter-spacing:.6px}
+.m{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.m .info{flex:1;min-width:0}
+.m .lg{font-size:11px;color:var(--mut)}
+.m .tm{display:flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m .tm img{width:18px;height:18px;object-fit:contain}
+.m .tm span{overflow:hidden;text-overflow:ellipsis}
+.m .hr{font-size:12px;color:var(--mut);width:40px;text-align:center;flex:none}
+.live{color:var(--hot);font-weight:700}
+.ring{--p:0;--c:var(--low);flex:none;width:58px;height:58px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),#ffffff18 0);display:grid;place-items:center}
+.ring div{width:46px;height:46px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:800;font-size:15px}
+.det{background:var(--card2);border:1px solid var(--line);border-radius:12px;margin:-4px 0 10px;padding:10px 12px;font-size:13px}
+.det table{width:100%;border-collapse:collapse}.det td{padding:3px 2px}.det td:nth-child(2),.det td:nth-child(3){text-align:center;width:28%}
+.det th{font-size:11px;color:var(--mut);font-weight:500;text-align:center}
+.mut{color:var(--mut)}.tag{display:inline-block;padding:1px 7px;border-radius:9px;background:#ffffff14;font-size:12px;margin:2px 2px 0 0}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0d0815;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:9px 0 8px;font-size:11px;cursor:pointer}
+nav button i{display:block;font-style:normal;font-size:20px}nav button.on{color:var(--acc)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #ffffff10}.row:last-child{border:0}
+.row .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:7px;border-radius:4px;background:#ffffff14;overflow:hidden;width:90px;flex:none}.bar i{display:block;height:100%;background:var(--acc)}
+.big{font-size:28px;font-weight:800;color:var(--acc)}
+.sort{display:flex;gap:6px;margin:8px 0 0}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.ok{color:var(--low);font-weight:700}.ko{color:var(--hot);font-weight:700}
+.legend{font-size:12px;color:var(--mut);margin:6px 2px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="logo"></div><h1>Penalty<b>Games</b></h1><div class="upd" id="upd">Chargement…</div></div>
+  <div class="chips" id="chips"></div>
+  <div class="sort" id="sortbar"></div>
+</header>
+<main id="main"><div class="empty">Chargement des matchs…</div></main>
+<nav id="nav">
+  <button data-v="matchs" class="on"><i>⚽</i>Matchs</button>
+  <button data-v="arbitres"><i>🟨</i>Arbitres</button>
+  <button data-v="ligues"><i>🏆</i>Ligues</button>
+  <button data-v="bilan"><i>📊</i>Bilan</button>
+</nav>
+<script>
+const $ = s => document.querySelector(s);
+let D = null, view = "matchs", open = null;
+const ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+let lgSel = ls("pg_lg") || "all", sortBy = ls("pg_sort") || "heure";
+const fr = (n, d = 2) => Number(n).toFixed(d).replace(".", ",");
+const pct = p => Math.round(p * 100) + "%";
+const col = p => p >= .45 ? "var(--hot)" : p >= .32 ? "var(--mid)" : "var(--low)";
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmtDay = t => { const d = new Date(t), td = new Date(); const diff = Math.round((new Date(d.toDateString()) - new Date(td.toDateString())) / 864e5);
+  return diff === 0 ? "Aujourd'hui" : diff === 1 ? "Demain" : d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); };
+const hh = t => new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+const lgName = s => { const l = D.leagues.find(x => x.slug === s); return l ? l.flag + " " + l.name : s; };
+
+async function load() {
+  try {
+    const r = await fetch("data/data.json?t=" + Date.now()); D = await r.json();
+    ls("pg_cache", D);
+  } catch (e) { D = ls("pg_cache"); }
+  if (!D) { $("#main").innerHTML = '<div class="empty">Pas encore de données. Le robot les prépare : reviens dans quelques minutes.</div>'; $("#upd").textContent = ""; return; }
+  const m = Math.round((Date.now() - D.updated) / 60000);
+  $("#upd").innerHTML = "Mis à jour<br>" + (m < 60 ? "il y a " + m + " min" : "il y a " + Math.round(m / 60) + " h");
+  render();
+}
+
+function chips() {
+  if (view !== "matchs") { $("#chips").innerHTML = ""; $("#sortbar").innerHTML = ""; return; }
+  const used = new Set(D.fixtures.map(f => f.l));
+  const list = [["all", "Toutes"], ["top", "🔥 Top probas"]].concat(D.leagues.filter(l => used.has(l.slug)).map(l => [l.slug, l.flag + " " + l.name]));
+  $("#chips").innerHTML = list.map(([k, n]) => `<button class="chip ${lgSel === k ? "on" : ""}" data-lg="${k}">${esc(n)}</button>`).join("");
+  $("#sortbar").innerHTML = [["heure", "🕒 Par heure"], ["proba", "📈 Par proba"]].map(([k, n]) => `<button class="chip ${sortBy === k ? "on" : ""}" data-sort="${k}">${n}</button>`).join("");
+}
+
+function card(f) {
+  const p = f.p, isOpen = open === f.id;
+  let h = `<div class="m" data-id="${f.id}">
+    <div class="hr">${f.live ? `<span class="live">${esc(f.min || "LIVE")}</span><br>${esc(f.sc || "")}` : hh(f.t)}</div>
+    <div class="info"><div class="lg">${esc(lgName(f.l))}${f.ref ? " · 🟨 " + esc(f.ref) : ""}</div>
+      <div class="tm"><img src="${esc(f.ho || "")}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span>${esc(f.hn)}</span></div>
+      <div class="tm"><img src="${esc(f.ao || "")}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span>${esc(f.an)}</span></div></div>
+    <div class="ring" style="--p:${Math.round(p * 100)};--c:${col(p)}"><div>${pct(p)}</div></div></div>`;
+  if (isOpen) {
+    const pm = (a, i) => a[0] ? fr(a[i] / a[0]) : "–";
+    const tk = t => t ? `${esc(t[0])} <span class="mut">(${t[1]}/${t[2]} réussis)</span>` : '<span class="mut">aucun péno tiré cette année</span>';
+    h += `<div class="det">
+      <b>${pct(p)}</b> de chances qu'au moins un penalty soit sifflé.
+      <table><tr><th></th><th>${esc(f.hn)}</th><th>${esc(f.an)}</th></tr>
+      <tr><td>Matchs étudiés (12 mois)</td><td>${f.H[0]}</td><td>${f.A[0]}</td></tr>
+      <tr><td>Pénos obtenus / match</td><td>${pm(f.H, 1)}</td><td>${pm(f.A, 1)}</td></tr>
+      <tr><td>Pénos concédés / match</td><td>${pm(f.H, 2)}</td><td>${pm(f.A, 2)}</td></tr>
+      <tr><td>Chance d'obtenir un péno</td><td><b>${pct(1 - Math.exp(-f.lh))}</b></td><td><b>${pct(1 - Math.exp(-f.la))}</b></td></tr></table>
+      <div style="margin-top:6px">🎯 Tireur ${esc(f.hn)} : ${tk(f.th)}</div>
+      <div>🎯 Tireur ${esc(f.an)} : ${tk(f.ta)}</div>
+      <div style="margin-top:6px" class="mut">Moyenne de la compétition : ${fr(f.lr)} péno par match.
+      ${f.ref ? `Arbitre ${esc(f.ref)} : ${f.F > 1.05 ? "siffle plus que la moyenne" : f.F < .95 ? "siffle moins que la moyenne" : "dans la moyenne"} (×${fr(f.F)}).` : "Arbitre pas encore connu (annoncé peu avant le match)."}</div></div>`;
+  }
+  return h;
+}
+
+function vMatchs() {
+  let fx = D.fixtures.slice();
+  if (lgSel === "top") fx = fx.filter(f => f.p >= .4);
+  else if (lgSel !== "all") fx = fx.filter(f => f.l === lgSel);
+  if (!fx.length) return '<div class="empty">Aucun match à venir ici.</div>';
+  if (sortBy === "proba") return '<div class="legend">Les matchs des 8 prochains jours, du plus probable au moins probable.</div>' + fx.sort((a, b) => b.p - a.p).map(card).join("");
+  let h = "", last = "";
+  for (const f of fx) { const d = fmtDay(f.t); if (d !== last) { h += `<div class="day">${d}</div>`; last = d; } h += card(f); }
+  return h;
+}
+
+function vArbitres() {
+  const r = D.refs || [];
+  const top = r.filter(x => x.F > 1).slice(0, 30), low = r.filter(x => x.F < 1).slice(-15).reverse();
+  const row = x => `<div class="row"><div class="n">${esc(x.n)}<div class="mut" style="font-size:12px">${x.p} pénos en ${x.m} matchs</div></div><b>${fr(x.pm)}</b><span class="mut">/match</span><span class="tag">×${fr(x.F)}</span></div>`;
+  return `<div class="legend">Le coefficient compare l'arbitre à la moyenne des matchs qu'il a dirigés (×1,30 = 30 % de pénos en plus). Il entre dans le calcul quand l'arbitre est annoncé.</div>
+  <div class="box"><b>🔥 Arbitres qui sifflent le plus</b>${top.map(row).join("") || '<div class="mut">—</div>'}</div>
+  <div class="box"><b>🧊 Arbitres qui sifflent le moins</b>${low.map(row).join("") || '<div class="mut">—</div>'}</div>`;
+}
+
+function vLigues() {
+  const l = D.leagues.filter(x => x.m).slice().sort((a, b) => b.rate - a.rate), mx = Math.max(...l.map(x => x.rate));
+  return `<div class="legend">Nombre moyen de penaltys sifflés par match sur les 12 derniers mois.</div><div class="box">` +
+    l.map(x => `<div class="row"><div class="n">${x.flag} ${esc(x.name)} <span class="mut" style="font-size:12px">· ${x.m} matchs</span></div><div class="bar"><i style="width:${x.rate / mx * 100}%"></i></div><b style="width:38px;text-align:right">${fr(x.rate)}</b></div>`).join("") + "</div>";
+}
+
+function calib(b, titre, txt) {
+  if (!b || !b.n) return `<div class="box"><b>${titre}</b><div class="mut" style="margin-top:6px">${txt}</div></div>`;
+  return `<div class="box"><b>${titre}</b><div class="mut" style="font-size:12px;margin:4px 0 6px">${b.n} matchs · penalty sifflé dans ${pct(b.base)} des matchs</div>` +
+    b.buckets.filter(x => x.n).map(x => `<div class="row"><div class="n">Proba ${Math.round(x.a * 100)}–${Math.round(x.b * 100)} % <span class="mut" style="font-size:12px">· ${x.n} matchs</span></div><span class="mut">prévu ${pct(x.prevu)}</span><b style="width:70px;text-align:right">réel ${pct(x.reel)}</b></div>`).join("") + "</div>";
+}
+
+function vBilan() {
+  const b = D.bilan || {};
+  let h = `<div class="legend">Si l'appli est fiable, le « réel » doit être proche du « prévu » dans chaque tranche.</div>`;
+  h += calib(b, "📊 Mes pronos enregistrés avant les matchs", "Les premiers résultats arriveront après les prochains matchs.");
+  h += calib(D.test, "🧪 Test sur les 60 derniers jours", "—");
+  if (b.recent && b.recent.length) {
+    h += `<div class="box"><b>Derniers matchs</b>` + b.recent.slice(0, 40).map(r => `<div class="row"><div class="n">${esc(r.hn)} – ${esc(r.an)}<div class="mut" style="font-size:12px">${esc(lgName(r.l))} · ${new Date(r.t).toLocaleDateString("fr-FR")}${r.pens.length ? " · " + r.pens.map(p => esc(p[1]) + " " + esc(p[3]) + (p[2] ? " ✅" : " ❌")).join(", ") : ""}</div></div><span class="tag">${pct(r.p)}</span>${r.y ? '<span class="ok">Péno</span>' : '<span class="ko">Aucun</span>'}</div>`).join("") + "</div>";
+  }
+  return h;
+}
+
+function render() {
+  chips();
+  $("#main").innerHTML = view === "matchs" ? vMatchs() : view === "arbitres" ? vArbitres() : view === "ligues" ? vLigues() : vBilan();
+}
+
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-lg]"); if (c) { lgSel = c.dataset.lg; ls("pg_lg", lgSel); open = null; render(); return; }
+  const s = e.target.closest("[data-sort]"); if (s) { sortBy = s.dataset.sort; ls("pg_sort", sortBy); render(); return; }
+  const n = e.target.closest("nav button"); if (n) { view = n.dataset.v; document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b === n)); render(); scrollTo(0, 0); return; }
+  const m = e.target.closest(".m"); if (m) { open = open === m.dataset.id ? null : m.dataset.id; render(); }
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden && D && Date.now() - D.updated > 30 * 60000) load(); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+load();
+</script>
+</body>
+</html>
