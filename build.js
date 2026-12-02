@@ -12,7 +12,7 @@ async function getJson(url, tries = 3) {
 }
 (async () => {
   let cache = {}; try { cache = JSON.parse(fs.readFileSync(CACHE, "utf8")); } catch (e) {}
-  const data = await build({ getJson, cache, log: console.log, conc: 2 });
+  const data = await build({ getJson, cache, log: console.log, conc: 2, max: 5000 });
   fs.mkdirSync("data", { recursive: true }); fs.mkdirSync("cache", { recursive: true });
   fs.writeFileSync("data/data.json", JSON.stringify(data));
   fs.writeFileSync(CACHE, JSON.stringify(cache));
