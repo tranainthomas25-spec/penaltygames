@@ -1,14 +1,14 @@
 // PenaltyGames - moteur commun (robot GitHub Node + tests navigateur)
 const LEAGUES = [
-  ["fra.1","Ligue 1","🇫🇷"],["fra.2","Ligue 2","🇫🇷"],["fra.coupe_de_france","Coupe de France","🇫🇷"],
-  ["eng.1","Premier League","🏴"],["eng.2","Championship","🏴"],["eng.3","League One","🏴"],["eng.fa","FA Cup","🏴"],
-  ["esp.1","LaLiga","🇪🇸"],["esp.2","LaLiga 2","🇪🇸"],["esp.copa_del_rey","Copa del Rey","🇪🇸"],
-  ["ita.1","Serie A","🇮🇹"],["ita.2","Serie B","🇮🇹"],["ita.coppa_italia","Coppa Italia","🇮🇹"],
-  ["ger.1","Bundesliga","🇩🇪"],["ger.2","2. Bundesliga","🇩🇪"],["ger.dfb_pokal","DFB-Pokal","🇩🇪"],
+  ["fra.1","Ligue 1","🇫🇷"],["fra.2","Ligue 2","🇫🇷"],
+  ["eng.1","Premier League","🏴"],["eng.2","Championship","🏴"],["eng.3","League One","🏴"],
+  ["esp.1","LaLiga","🇪🇸"],["esp.2","LaLiga 2","🇪🇸"],
+  ["ita.1","Serie A","🇮🇹"],["ita.2","Serie B","🇮🇹"],
+  ["ger.1","Bundesliga","🇩🇪"],["ger.2","2. Bundesliga","🇩🇪"],
   ["uefa.champions","Ligue des champions","🇪🇺"],["uefa.europa","Ligue Europa","🇪🇺"],["uefa.europa.conf","Conference League","🇪🇺"],
   ["por.1","Liga Portugal","🇵🇹"],["ned.1","Eredivisie","🇳🇱"],["bel.1","Pro League","🇧🇪"],["sco.1","Premiership","🏴"],
   ["tur.1","Süper Lig","🇹🇷"],["gre.1","Super League","🇬🇷"],["aut.1","Bundesliga AUT","🇦🇹"],["den.1","Superliga","🇩🇰"],
-  ["nor.1","Eliteserien","🇳🇴"],["swe.1","Allsvenskan","🇸🇪"],["rus.1","Premier Liga","🇷🇺"],
+  ["nor.1","Eliteserien","🇳🇴"],["swe.1","Allsvenskan","🇸🇪"],
   ["usa.1","MLS","🇺🇸"],["mex.1","Liga MX","🇲🇽"],["bra.1","Brasileirão","🇧🇷"],["arg.1","Liga Profesional","🇦🇷"],
   ["col.1","Primera A","🇨🇴"],["chi.1","Primera División","🇨🇱"],["ksa.1","Saudi Pro League","🇸🇦"],
   ["jpn.1","J1 League","🇯🇵"],["chn.1","Super League CHN","🇨🇳"],["aus.1","A-League","🇦🇺"]
