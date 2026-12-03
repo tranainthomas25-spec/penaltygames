@@ -53,6 +53,7 @@ nav button i{display:block;font-style:normal;font-size:20px}nav button.on{color:
 <body>
 <header>
   <div class="top"><div class="logo"></div><h1>Penalty<b>Games</b></h1><div class="upd" id="upd">Chargement…</div></div>
+  <div class="sort" id="perbar"></div>
   <div class="chips" id="chips"></div>
   <div class="sort" id="sortbar"></div>
 </header>
@@ -67,7 +68,7 @@ nav button i{display:block;font-style:normal;font-size:20px}nav button.on{color:
 const $ = s => document.querySelector(s);
 let D = null, view = "matchs", open = null;
 const ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
-let lgSel = ls("pg_lg") || "all", sortBy = ls("pg_sort") || "heure";
+let lgSel = ls("pg_lg") || "all", sortBy = ls("pg_sort") || "heure", per = "auj";
 const fr = (n, d = 2) => Number(n).toFixed(d).replace(".", ",");
 const pct = p => Math.round(p * 100) + "%";
 const col = p => p >= .45 ? "var(--hot)" : p >= .32 ? "var(--mid)" : "var(--low)";
@@ -89,8 +90,10 @@ async function load() {
 }
 
 function chips() {
-  if (view !== "matchs") { $("#chips").innerHTML = ""; $("#sortbar").innerHTML = ""; return; }
-  const used = new Set(D.fixtures.map(f => f.l));
+  if (view !== "matchs") { $("#chips").innerHTML = ""; $("#sortbar").innerHTML = ""; $("#perbar").innerHTML = ""; return; }
+  const cnt = k => inPer(D.fixtures, k).length;
+  $("#perbar").innerHTML = [["auj", "Aujourd'hui"], ["dem", "Demain"], ["sem", "7 jours"]].map(([k, n]) => `<button class="chip ${per === k ? "on" : ""}" data-per="${k}">${n} <span style="opacity:.7">(${cnt(k)})</span></button>`).join("");
+  const used = new Set(inPer(D.fixtures, per).map(f => f.l));
   const list = [["all", "Toutes"], ["top", "🔥 Top probas"]].concat(D.leagues.filter(l => used.has(l.slug)).map(l => [l.slug, l.flag + " " + l.name]));
   $("#chips").innerHTML = list.map(([k, n]) => `<button class="chip ${lgSel === k ? "on" : ""}" data-lg="${k}">${esc(n)}</button>`).join("");
   $("#sortbar").innerHTML = [["heure", "🕒 Par heure"], ["proba", "📈 Par proba"]].map(([k, n]) => `<button class="chip ${sortBy === k ? "on" : ""}" data-sort="${k}">${n}</button>`).join("");
@@ -122,12 +125,17 @@ function card(f) {
   return h;
 }
 
+function inPer(list, k) {
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0); const t0 = d0.getTime(), J = 864e5;
+  const [a, b] = k === "auj" ? [t0, t0 + J] : k === "dem" ? [t0 + J, t0 + 2 * J] : [t0, t0 + 7 * J];
+  return list.filter(f => (f.live || f.t >= a) && f.t < b && (!f.live || k !== "dem"));
+}
 function vMatchs() {
-  let fx = D.fixtures.slice();
+  let fx = inPer(D.fixtures, per);
   if (lgSel === "top") fx = fx.filter(f => f.p >= .4);
   else if (lgSel !== "all") fx = fx.filter(f => f.l === lgSel);
-  if (!fx.length) return '<div class="empty">Aucun match à venir ici.</div>';
-  if (sortBy === "proba") return '<div class="legend">Les matchs des 8 prochains jours, du plus probable au moins probable.</div>' + fx.sort((a, b) => b.p - a.p).map(card).join("");
+  if (!fx.length) return '<div class="empty">Aucun match sur cette période ici.</div>';
+  if (sortBy === "proba") return '<div class="legend">Du plus probable au moins probable.</div>' + fx.sort((a, b) => b.p - a.p).map(card).join("");
   let h = "", last = "";
   for (const f of fx) { const d = fmtDay(f.t); if (d !== last) { h += `<div class="day">${d}</div>`; last = d; } h += card(f); }
   return h;
@@ -172,6 +180,7 @@ function render() {
 
 document.addEventListener("click", e => {
   const c = e.target.closest("[data-lg]"); if (c) { lgSel = c.dataset.lg; ls("pg_lg", lgSel); open = null; render(); return; }
+  const pe = e.target.closest("[data-per]"); if (pe) { per = pe.dataset.per; open = null; if (lgSel !== "all" && lgSel !== "top" && !inPer(D.fixtures, per).some(f => f.l === lgSel)) lgSel = "all"; render(); scrollTo(0, 0); return; }
   const s = e.target.closest("[data-sort]"); if (s) { sortBy = s.dataset.sort; ls("pg_sort", sortBy); render(); return; }
   const n = e.target.closest("nav button"); if (n) { view = n.dataset.v; document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b === n)); render(); scrollTo(0, 0); return; }
   const m = e.target.closest(".m"); if (m) { open = open === m.dataset.id ? null : m.dataset.id; render(); }
