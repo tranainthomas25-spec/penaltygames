@@ -85,7 +85,7 @@ function bucketize(rows) {
     buckets: B.map(b => ({ a: b.a, b: Math.min(b.b, 1), n: b.n, reel: b.n ? +(b.y / b.n).toFixed(3) : null, prevu: b.n ? +(b.sp / b.n).toFixed(3) : null })) };
 }
 
-async function build({ getJson, cache, now = Date.now(), log = () => {}, conc = 2, max = 2000, pause = 400 }) {
+async function build({ getJson, cache, now = Date.now(), log = () => {}, conc = 2, max = 2000, pause = 400, extra = null }) {
   cache.matches = cache.matches || {}; cache.preds = cache.preds || {};
   const fixtures = [], leaguesOut = [];
   const Y = new Date(now).getUTCFullYear(), years = [Y - 1, Y]; if (new Date(now).getUTCMonth() === 11) years.push(Y + 1);
@@ -111,6 +111,7 @@ async function build({ getJson, cache, now = Date.now(), log = () => {}, conc = 
     }
     leaguesOut.push({ slug, name, flag, n });
   });
+  if (extra) { fixtures.push(...extra.fixtures); for (const l of extra.leagues) leaguesOut.push({ ...l, n: 0 }); }
   // les plus récents d'abord ; plafond par passage (le reste au passage suivant)
   todo.sort((a, b) => b.t - a.t); if (todo.length > max) { log(`reste ${todo.length - max} pour plus tard`); todo.length = max; }
   log(`résumés à télécharger: ${todo.length}`);
@@ -122,7 +123,7 @@ async function build({ getJson, cache, now = Date.now(), log = () => {}, conc = 
     if (pause) await new Promise(r => setTimeout(r, pause));
   });
   // arbitres des matchs proches (connus en général peu avant)
-  await pool(fixtures.filter(f => f.t < now + 2 * DAY), conc, async f => {
+  await pool(fixtures.filter(f => f.t < now + 2 * DAY && !String(f.id).startsWith("af")), conc, async f => {
     const s = await getJson(`${BASE}${f.l}/summary?event=${f.id}`);
     const off = (s.gameInfo && s.gameInfo.officials) || []; const r = off.find(o => o.order === 1) || off[0];
     if (r) f.ref = r.displayName;
@@ -149,7 +150,7 @@ async function build({ getJson, cache, now = Date.now(), log = () => {}, conc = 
   for (const m of Object.values(cache.matches)) if (m.t >= cut && m.t < now) bt.push([predict(st2, m).p, m.ph + m.pa > 0 ? 1 : 0]);
 
   const lg = {}; for (const lo of leaguesOut) { const l = st.L[lo.slug]; lo.rate = l ? +((l.ph + l.pa) / l.m).toFixed(3) : null; lo.m = l ? l.m : 0; lg[lo.slug] = lo; }
-  const ord = LEAGUES.map(x => x[0]);
+  const ord = LEAGUES.map(x => x[0]).concat(extra ? extra.leagues.map(l => l.slug) : []);
   const refs = Object.entries(st.R).filter(([, r]) => r.m >= 8).map(([n, r]) => ({ n, m: r.m, p: r.p, pm: +(r.p / r.m).toFixed(2), F: +((r.p + K_REF * (r.e / r.m)) / (r.e + K_REF * (r.e / r.m))).toFixed(2) })).sort((a, b) => b.F - a.F);
   const teams = {}; for (const [id, t] of Object.entries(st.T)) if (t.m >= 5) teams[id] = [t.n, t.m, t.w, t.c];
   return {
