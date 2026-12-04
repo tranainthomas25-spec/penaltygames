@@ -19,6 +19,8 @@ jobs:
           node-version: "20"
       - name: Collecte et calcul des probas
         run: node build.js
+        env:
+          APIFOOTBALL_KEY: ${{ secrets.APIFOOTBALL_KEY }}
       - name: Enregistrer
         run: |
           git config user.name "penaltygames-bot"
