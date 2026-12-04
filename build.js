@@ -1,7 +1,6 @@
 // Robot PenaltyGames : lancé par GitHub Actions, écrit data/data.json
 const fs = require("fs");
 const { build } = require("./core.js");
-const { apiFootball } = require("./apifoot.js");
 const CACHE = "cache/matches.json";
 async function getJson(url, tries = 3) {
   for (let i = 0; i < tries; i++) {
@@ -14,8 +13,7 @@ async function getJson(url, tries = 3) {
 (async () => {
   let cache = {}; try { cache = JSON.parse(fs.readFileSync(CACHE, "utf8")); } catch (e) {}
   cache.matches = cache.matches || {};
-  let extra = null; try { extra = await apiFootball(cache, Date.now(), console.log); } catch (e) { console.log("API-Football : " + e.message); }
-  const data = await build({ getJson, cache, log: console.log, conc: 2, max: 5000, extra });
+  const data = await build({ getJson, cache, log: console.log, conc: 2, max: 5000 });
   fs.mkdirSync("data", { recursive: true }); fs.mkdirSync("cache", { recursive: true });
   fs.writeFileSync("data/data.json", JSON.stringify(data));
   fs.writeFileSync(CACHE, JSON.stringify(cache));
