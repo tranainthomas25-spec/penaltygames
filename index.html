@@ -71,7 +71,7 @@ const ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage
 let lgSel = ls("pg_lg") || "all", sortBy = ls("pg_sort") || "heure", per = "auj";
 const fr = (n, d = 2) => Number(n).toFixed(d).replace(".", ",");
 const pct = p => Math.round(p * 100) + "%";
-const col = p => p >= .45 ? "var(--hot)" : p >= .32 ? "var(--mid)" : "var(--low)";
+const col = p => { const r = Math.round(p * 100); return r >= 45 ? "var(--hot)" : r >= 32 ? "var(--mid)" : "var(--low)"; };
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmtDay = t => { const d = new Date(t), td = new Date(); const diff = Math.round((new Date(d.toDateString()) - new Date(td.toDateString())) / 864e5);
   return diff === 0 ? "Aujourd'hui" : diff === 1 ? "Demain" : d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); };
@@ -141,14 +141,27 @@ function vMatchs() {
   return h;
 }
 
-function vArbitres() {
-  const r = D.refs || [];
-  const top = r.filter(x => x.F > 1).slice(0, 30), low = r.filter(x => x.F < 1).slice(-15).reverse();
-  const row = x => `<div class="row"><div class="n">${esc(x.n)}<div class="mut" style="font-size:12px">${x.p} pénos en ${x.m} matchs</div></div><b>${fr(x.pm)}</b><span class="mut">/match</span><span class="tag">×${fr(x.F)}</span></div>`;
-  return `<div class="legend">Le coefficient compare l'arbitre à la moyenne des matchs qu'il a dirigés (×1,30 = 30 % de pénos en plus). Il entre dans le calcul quand l'arbitre est annoncé.</div>
-  <div class="box"><b>🔥 Arbitres qui sifflent le plus</b>${top.map(row).join("") || '<div class="mut">—</div>'}</div>
-  <div class="box"><b>🧊 Arbitres qui sifflent le moins</b>${low.map(row).join("") || '<div class="mut">—</div>'}</div>`;
+const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+let refQ = "";
+const refRow = x => `<div class="row"><div class="n">${esc(x.n)}<div class="mut" style="font-size:12px">${x.l ? esc(lgName(x.l)) + " · " : ""}${x.p} pénos en ${x.m} matchs</div></div><b>${fr(x.pm)}</b><span class="mut">/match</span><span class="tag">×${fr(x.F)}</span></div>`;
+function refList() {
+  const r = D.refs || [], q = norm(refQ).trim();
+  if (q) {
+    const f = r.filter(x => norm(x.n).includes(q)).sort((a, b) => b.m - a.m).slice(0, 40);
+    return f.length ? `<div class="box"><b>🔎 Résultats</b>${f.map(refRow).join("")}</div>` : '<div class="empty">Aucun arbitre trouvé avec ce nom.</div>';
+  }
+  const ok = r.filter(x => x.m >= 8);
+  const top = ok.filter(x => x.F > 1).slice(0, 30), low = ok.filter(x => x.F < 1).slice(-15).reverse();
+  return `<div class="box"><b>🔥 Arbitres qui sifflent le plus</b>${top.map(refRow).join("") || '<div class="mut">—</div>'}</div>
+  <div class="box"><b>🧊 Arbitres qui sifflent le moins</b>${low.map(refRow).join("") || '<div class="mut">—</div>'}</div>`;
 }
+function vArbitres() {
+  return `<input id="refq" type="search" placeholder="🔎 Tape le nom d'un arbitre…" value="${esc(refQ)}" autocomplete="off"
+    style="width:100%;margin:10px 0 4px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:16px">
+  <div class="legend">${(D.refs || []).length} arbitres connus. Le coefficient compare l'arbitre à la moyenne des matchs qu'il a dirigés (×1,30 = 30 % de pénos en plus).</div>
+  <div id="reflist">${refList()}</div>`;
+}
+document.addEventListener("input", e => { if (e.target.id === "refq") { refQ = e.target.value; $("#reflist").innerHTML = refList(); } });
 
 function vLigues() {
   const l = D.leagues.filter(x => x.m).slice().sort((a, b) => b.rate - a.rate), mx = Math.max(...l.map(x => x.rate));
