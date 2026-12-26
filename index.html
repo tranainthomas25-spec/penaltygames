@@ -143,7 +143,14 @@ function vMatchs() {
 
 const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 let refQ = "";
-const refRow = x => `<div class="row"><div class="n">${esc(x.n)}<div class="mut" style="font-size:12px">${x.l ? esc(lgName(x.l)) + " · " : ""}${x.p} pénos en ${x.m} matchs</div></div><b>${fr(x.pm)}</b><span class="mut">/match</span><span class="tag">×${fr(x.F)}</span></div>`;
+let openRef = null;
+const refGames = x => !x.g || !x.g.length ? "" : `<div class="det" style="margin:4px 0 8px"><b>${x.g.length} derniers matchs dirigés</b>` + x.g.map(g => {
+  const [t, l, hn, an, pens] = g;
+  const pl = pens.length ? pens.map(p => `<div style="font-size:12px;margin-left:8px">⚽ ${esc(p[3])} ${esc(p[1])} (${esc(p[0] ? an : hn)}) ${p[2] ? "✅ marqué" : "❌ raté"}</div>`).join("") : '<div class="mut" style="font-size:12px;margin-left:8px">Aucun penalty</div>';
+  return `<div style="padding:6px 0;border-bottom:1px solid #ffffff10"><div style="display:flex;gap:6px;align-items:center"><span class="mut" style="font-size:12px;width:44px;flex:none">${new Date(t).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(hn)} – ${esc(an)}</span>${pens.length ? `<span class="tag" style="background:var(--hot);color:#fff">${pens.length} péno${pens.length > 1 ? "s" : ""}</span>` : ""}</div><div class="mut" style="font-size:11px;margin-left:50px">${esc(lgName(l))}</div>${pl}</div>`;
+}).join("") + "</div>";
+const refRow = x => `<div class="row" data-ref="${esc(x.n)}" style="cursor:pointer"><div class="n">${esc(x.n)}<div class="mut" style="font-size:12px">${x.l ? esc(lgName(x.l)) + " · " : ""}${x.p} pénos en ${x.m} match${x.m > 1 ? "s" : ""}${x.m < 3 ? " · ⚠️ peu de matchs" : ""}</div></div><b>${fr(x.pm)}</b><span class="mut">/match</span><span class="tag">×${fr(x.F)}</span><span class="mut">${openRef === x.n ? "▲" : "▼"}</span></div>${openRef === x.n ? refGames(x) : ""}`;
+document.addEventListener("click", e => { const r = e.target.closest("[data-ref]"); if (!r) return; openRef = openRef === r.dataset.ref ? null : r.dataset.ref; $("#reflist").innerHTML = refList(); });
 function refList() {
   const r = D.refs || [], q = norm(refQ).trim();
   if (q) {
@@ -158,7 +165,7 @@ function refList() {
 function vArbitres() {
   return `<input id="refq" type="search" placeholder="🔎 Tape le nom d'un arbitre…" value="${esc(refQ)}" autocomplete="off"
     style="width:100%;margin:10px 0 4px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:16px">
-  <div class="legend">${(D.refs || []).length} arbitres connus. Le coefficient compare l'arbitre à la moyenne des matchs qu'il a dirigés (×1,30 = 30 % de pénos en plus).</div>
+  <div class="legend">${(D.refs || []).length} arbitres connus. Touche un arbitre pour voir ses derniers matchs. Le coefficient compare l'arbitre à la moyenne des matchs qu'il a dirigés (×1,30 = 30 % de pénos en plus).</div>
   <div id="reflist">${refList()}</div>`;
 }
 document.addEventListener("input", e => { if (e.target.id === "refq") { refQ = e.target.value; $("#reflist").innerHTML = refList(); } });

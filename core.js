@@ -54,7 +54,7 @@ function computeStats(matches, now, from) {
   }
   for (const m of list) if (m.ref) {
     const l = L[m.l]; const r = R[m.ref] || (R[m.ref] = { m: 0, p: 0, e: 0, lc: {} });
-    r.m++; r.p += m.ph + m.pa; r.e += (l.ph + l.pa) / l.m; r.lc[m.l] = (r.lc[m.l] || 0) + 1;
+    r.m++; r.p += m.ph + m.pa; r.e += (l.ph + l.pa) / l.m; r.lc[m.l] = (r.lc[m.l] || 0) + 1; (r.g || (r.g = [])).push(m);
   }
   let gm = 0, gp = 0; for (const l of Object.values(L)) { gm += l.m; gp += l.ph + l.pa; }
   return { L, T, R, g: gm ? gp / gm : 0.25 };
@@ -151,7 +151,7 @@ async function build({ getJson, cache, now = Date.now(), log = () => {}, conc = 
 
   const lg = {}; for (const lo of leaguesOut) { const l = st.L[lo.slug]; lo.rate = l ? +((l.ph + l.pa) / l.m).toFixed(3) : null; lo.m = l ? l.m : 0; lg[lo.slug] = lo; }
   const ord = LEAGUES.map(x => x[0]).concat(extra ? extra.leagues.map(l => l.slug) : []);
-  const refs = Object.entries(st.R).filter(([, r]) => r.m >= 3).map(([n, r]) => ({ n, m: r.m, p: r.p, pm: +(r.p / r.m).toFixed(2), F: +((r.p + K_REF * (r.e / r.m)) / (r.e + K_REF * (r.e / r.m))).toFixed(2), l: Object.entries(r.lc).sort((a, b) => b[1] - a[1])[0][0] })).sort((a, b) => b.F - a.F);
+  const refs = Object.entries(st.R).filter(([, r]) => r.m >= 1).map(([n, r]) => ({ n, m: r.m, p: r.p, g: r.g.slice(-8).reverse().map(x => [x.t, x.l, x.hn, x.an, (x.pens || []).map(q => [q[0] === x.h ? 0 : 1, q[1], q[2], q[3]])]), pm: +(r.p / r.m).toFixed(2), F: +((r.p + K_REF * (r.e / r.m)) / (r.e + K_REF * (r.e / r.m))).toFixed(2), l: Object.entries(r.lc).sort((a, b) => b[1] - a[1])[0][0] })).sort((a, b) => b.F - a.F);
   const teams = {}; for (const [id, t] of Object.entries(st.T)) if (t.m >= 5) teams[id] = [t.n, t.m, t.w, t.c];
   return {
     updated: now,
